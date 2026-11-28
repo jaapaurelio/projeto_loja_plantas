@@ -56,7 +56,7 @@ class PlantaController extends Controller
     {
         $plantas = Planta::with('categoria')
             ->orderBy('nome')
-            ->get();
+            ->paginate(10);
 
         return view('admin.plantas.index', compact('plantas'));
     }

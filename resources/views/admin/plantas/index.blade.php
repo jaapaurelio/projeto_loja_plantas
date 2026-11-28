@@ -75,6 +75,8 @@
         </table>
     </div>
 
+    {{ $plantas->links() }}
+
     @if (session('criada') || session('atualizada') || session('eliminada'))
         <script>
             setTimeout(function () {

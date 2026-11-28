@@ -66,6 +66,8 @@
         </table>
     </div>
 
+    {{ $categorias->links() }}
+
     @if (session('criada') || session('atualizada') || session('eliminada'))
         <script>
             setTimeout(function () {

@@ -32,7 +32,7 @@ class CategoriaController extends Controller
     {
         $categorias = Categoria::withCount('plantas')
             ->orderBy('nome')
-            ->get();
+            ->paginate(10);
 
         return view('admin.categorias.index', compact('categorias'));
     }
