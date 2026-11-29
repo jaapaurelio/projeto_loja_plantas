@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Categoria;
 use App\Models\Planta;
+use App\Services\CloudinaryService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,6 +12,10 @@ use Illuminate\View\View;
 
 class PlantaController extends Controller
 {
+    public function __construct(
+        private CloudinaryService $cloudinary
+    ) {}
+
     public function index(Request $request): View
     {
         $ordenacoes = [
@@ -77,8 +82,18 @@ class PlantaController extends Controller
             'descricao' => ['nullable', 'string', 'max:1000'],
             'preco' => ['required', 'numeric', 'min:0', 'max:9999.99'],
             'stock' => ['required', 'integer', 'min:0', 'max:9999'],
-            'imagem_url' => ['required', 'url', 'max:255'],
+            'imagem' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
+
+        $imagemUrl = $this->cloudinary->upload($request->file('imagem'));
+
+        if (! $imagemUrl) {
+            return back()->withErrors(['imagem' => 'Erro ao enviar imagem. Tente novamente.'])
+                ->withInput();
+        }
+
+        $validado['imagem_url'] = $imagemUrl;
+        unset($validado['imagem']);
 
         Planta::create($validado);
 
@@ -102,8 +117,21 @@ class PlantaController extends Controller
             'descricao' => ['nullable', 'string', 'max:1000'],
             'preco' => ['required', 'numeric', 'min:0', 'max:9999.99'],
             'stock' => ['required', 'integer', 'min:0', 'max:9999'],
-            'imagem_url' => ['required', 'url', 'max:255'],
+            'imagem' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
+
+        if ($request->hasFile('imagem')) {
+            $imagemUrl = $this->cloudinary->upload($request->file('imagem'));
+
+            if (! $imagemUrl) {
+                return back()->withErrors(['imagem' => 'Erro ao enviar imagem. Tente novamente.'])
+                    ->withInput();
+            }
+
+            $validado['imagem_url'] = $imagemUrl;
+        }
+
+        unset($validado['imagem']);
 
         $planta->update($validado);
 

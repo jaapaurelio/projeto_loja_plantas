@@ -6,7 +6,7 @@
         <h1 class="mt-2 text-3xl font-bold text-green-950">Editar planta</h1>
     </div>
 
-    <form method="POST" action="{{ route('admin.plantas.update', $planta) }}" class="max-w-3xl space-y-6">
+    <form method="POST" action="{{ route('admin.plantas.update', $planta) }}" class="max-w-3xl space-y-6" enctype="multipart/form-data">
         @csrf
         @method('PATCH')
 
@@ -77,12 +77,15 @@
             </div>
 
             <div>
-                <x-input-label for="imagem_url" value="URL da imagem" />
-                <x-text-input id="imagem_url" name="imagem_url" type="url"
-                              :value="old('imagem_url', $planta->imagem_url)" required
-                              class="mt-1 w-full" maxlength="255" placeholder="https://exemplo.com/imagem.jpg" />
-                <x-input-error :messages="$errors->get('imagem_url')" class="mt-2" />
-                <p class="mt-1 text-sm text-gray-500">URL válida, máximo 255 caracteres.</p>
+                <x-input-label for="imagem" value="Imagem" />
+                <input type="file" id="imagem" name="imagem" accept="image/jpeg,image/png,image/webp"
+                       class="mt-1 w-full rounded-lg border-gray-300 focus:border-green-500 focus:ring-green-500" />
+                <x-input-error :messages="$errors->get('imagem')" class="mt-2" />
+                <p class="mt-1 text-sm text-gray-500">JPG, PNG ou WebP — máx. 2 MB. Deixe vazio para manter a atual.</p>
+                @if ($planta->imagem_url)
+                    <img src="{{ $planta->imagem_url }}" alt="{{ $planta->nome }}"
+                         class="mt-2 h-24 w-24 rounded-lg object-cover border border-green-200">
+                @endif
             </div>
         </div>
 
