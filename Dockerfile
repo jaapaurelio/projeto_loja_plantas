@@ -58,13 +58,17 @@ COPY composer.json composer.lock ./
 COPY artisan ./
 COPY bootstrap/app.php ./bootstrap/app.php
 
-# Copy routes (needed for package:discover)
-COPY routes/ ./routes/
+# Copy routes (web.php, console.php) - needed for package:discover
+COPY routes/web.php ./routes/web.php
+COPY routes/console.php ./routes/console.php
 
 # Create bootstrap/cache directory (needed for package:discover)
 RUN mkdir -p bootstrap/cache
 
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+
+# Copy routes/auth.php (after composer install to avoid package:discover issues)
+COPY routes/auth.php ./routes/auth.php
 
 # Copy application code
 COPY . .
