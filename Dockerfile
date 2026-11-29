@@ -63,6 +63,9 @@ COPY routes/web.php ./routes/web.php
 COPY routes/console.php ./routes/console.php
 COPY routes/auth.php ./routes/auth.php
 
+# Copy controllers (needed for package:discover route actions)
+COPY app/Http/Controllers ./app/Http/Controllers
+
 # Create bootstrap/cache directory (needed for package:discover)
 RUN mkdir -p bootstrap/cache
 
