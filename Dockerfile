@@ -58,6 +58,9 @@ COPY composer.json composer.lock ./
 COPY artisan ./
 COPY bootstrap/app.php ./bootstrap/app.php
 
+# Copy routes (needed for package:discover)
+COPY routes/ ./routes/
+
 # Create bootstrap/cache directory (needed for package:discover)
 RUN mkdir -p bootstrap/cache
 
