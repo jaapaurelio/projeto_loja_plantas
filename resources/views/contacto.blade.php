@@ -45,7 +45,7 @@
         @csrf
 
         @if (session('sucesso'))
-            <div class="rounded-lg bg-green-100 border-2 border-green-500 p-4 text-green-900">
+            <div id="flash-sucesso" class="rounded-lg bg-green-100 border-2 border-green-500 p-4 text-green-900">
                 ✅ {{ session('sucesso') }}
             </div>
         @endif
@@ -92,4 +92,17 @@
 
         <x-primary-button>Enviar mensagem</x-primary-button>
     </form>
+
+    @if (session('sucesso'))
+        <script>
+            setTimeout(function () {
+                var el = document.getElementById('flash-sucesso');
+                if (el) {
+                    el.style.transition = 'opacity 0.5s';
+                    el.style.opacity = '0';
+                    setTimeout(function () { el.remove(); }, 500);
+                }
+            }, 5000);
+        </script>
+    @endif
 @endsection
