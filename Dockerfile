@@ -81,9 +81,10 @@ COPY --from=builder /app/public/build ./public/build
 RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html/storage /var/www/html/bootstrap/cache
 
-# Copy nginx and supervisor configs
+# Copy nginx, supervisor and PHP-FPM configs
 COPY docker/nginx.conf /etc/nginx/http.d/default.conf
 COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY docker/php-fpm.conf /usr/local/etc/php-fpm.d/www.conf
 
 # Expose port
 EXPOSE 8080
