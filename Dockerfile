@@ -53,6 +53,11 @@ WORKDIR /var/www/html
 
 # Copy composer files first for caching
 COPY composer.json composer.lock ./
+
+# Copy artisan and bootstrap/app.php (needed for post-autoload-dump scripts)
+COPY artisan ./
+COPY bootstrap/app.php ./bootstrap/app.php
+
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
 
 # Copy application code
