@@ -58,6 +58,9 @@ COPY composer.json composer.lock ./
 COPY artisan ./
 COPY bootstrap/app.php ./bootstrap/app.php
 
+# Create bootstrap/cache directory (needed for package:discover)
+RUN mkdir -p bootstrap/cache
+
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
 
 # Copy application code
