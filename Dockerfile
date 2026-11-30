@@ -46,6 +46,9 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
 # Install Redis extension
 RUN pecl install redis && docker-php-ext-enable redis
 
+# Remove default PHP-FPM config that overrides our settings
+RUN rm -f /usr/local/etc/php-fpm.d/zz-docker.conf
+
 # Get latest Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -86,17 +89,12 @@ COPY docker/nginx.conf /etc/nginx/http.d/default.conf
 COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY docker/php-fpm.conf /usr/local/etc/php-fpm.d/www.conf
 
-# Create PHP-FPM socket directory
-RUN mkdir -p /var/run/php
-
-# Run migrations
-RUN php artisan migrate --force || true
-
-# Debug: enable debug mode as fallback (Render env vars override this)
-ENV APP_DEBUG=true
+# Copy entrypoint script
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
 
 # Expose port
-EXPOSE 8080
+EXPOSE 10000
 
 # Start supervisor (manages nginx + php-fpm)
-CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
