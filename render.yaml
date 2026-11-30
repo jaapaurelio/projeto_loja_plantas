@@ -61,4 +61,4 @@ services:
         value: "true"
     buildCommand: ""
     startCommand: ""
-    healthCheckPath: /health
+    healthCheckPath: /health.php

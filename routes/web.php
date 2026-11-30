@@ -6,11 +6,6 @@ use App\Http\Controllers\PlantaController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-// Health check para Render (sem BD, sem lógica complexa)
-Route::get('/health', function () {
-    return response('OK', 200)->header('Content-Type', 'text/plain');
-});
-
 Route::get('/', [PlantaController::class, 'index'])->name('plantas.index');
 Route::get('/plantas/{planta}', [PlantaController::class, 'show'])->name('plantas.show');
 Route::get('/categorias', [CategoriaController::class, 'index'])->name('categorias.index');
