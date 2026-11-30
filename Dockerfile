@@ -92,6 +92,9 @@ RUN mkdir -p /var/run/php
 # Run migrations
 RUN php artisan migrate --force || true
 
+# Debug: enable debug mode as fallback (Render env vars override this)
+ENV APP_DEBUG=true
+
 # Expose port
 EXPOSE 8080
 
