@@ -1,30 +1,93 @@
-FROM php:8.4-cli
+# Build stage
+FROM node:20-alpine AS builder
 
-RUN apt-get update && apt-get install -y \
-    git \
-    curl \
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+RUN npm run build
+
+
+# Production stage
+FROM php:8.4-fpm-alpine
+
+# Install system dependencies
+RUN apk add --no-cache \
+    nginx \
+    supervisor \
     libpng-dev \
-    libonig-dev \
-    libxml2-dev \
+    libjpeg-turbo-dev \
+    freetype-dev \
+    libzip-dev \
     zip \
     unzip \
-    libzip-dev \
-    nodejs \
-    npm
+    git \
+    curl \
+    oniguruma-dev \
+    icu-dev \
+    linux-headers \
+    $PHPIZE_DEPS
 
-RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip
+# Install PHP extensions
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j$(nproc) \
+    pdo_mysql \
+    mbstring \
+    exif \
+    pcntl \
+    bcmath \
+    gd \
+    zip \
+    intl \
+    opcache
 
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+# Install Redis extension
+RUN pecl install redis && docker-php-ext-enable redis
+
+# Get latest Composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 
+# Copy composer files first for caching
+COPY composer.json composer.lock ./
+
+# Copy artisan and bootstrap/app.php (needed for post-autoload-dump scripts)
+COPY artisan ./
+COPY bootstrap/app.php ./bootstrap/app.php
+
+# Copy routes (needed for package:discover)
+COPY routes/web.php ./routes/web.php
+COPY routes/console.php ./routes/console.php
+COPY routes/auth.php ./routes/auth.php
+
+# Copy controllers (needed for package:discover route actions)
+COPY app/Http/Controllers ./app/Http/Controllers
+
+# Create bootstrap/cache directory (needed for package:discover)
+RUN mkdir -p bootstrap/cache
+
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+
+# Copy application code
 COPY . .
 
-RUN composer install --no-dev --optimize-autoloader --no-interaction
-RUN npm install && npm run build
+# Copy built assets from builder
+COPY --from=builder /app/public/build ./public/build
 
-RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+# Set permissions
+RUN chown -R www-data:www-data /var/www/html \
+    && chmod -R 755 /var/www/html/storage /var/www/html/bootstrap/cache
 
-EXPOSE 8000
+# Copy nginx, supervisor and PHP-FPM configs
+COPY docker/nginx.conf /etc/nginx/http.d/default.conf
+COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY docker/php-fpm.conf /usr/local/etc/php-fpm.d/www.conf
 
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+# Expose port
+EXPOSE 8080
+
+# Start supervisor (manages nginx + php-fpm)
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
