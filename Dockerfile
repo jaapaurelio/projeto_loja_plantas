@@ -86,6 +86,9 @@ COPY docker/nginx.conf /etc/nginx/http.d/default.conf
 COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY docker/php-fpm.conf /usr/local/etc/php-fpm.d/www.conf
 
+# Create PHP-FPM socket directory
+RUN mkdir -p /var/run/php
+
 # Expose port
 EXPOSE 8080
 
