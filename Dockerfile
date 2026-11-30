@@ -89,6 +89,9 @@ COPY docker/php-fpm.conf /usr/local/etc/php-fpm.d/www.conf
 # Create PHP-FPM socket directory
 RUN mkdir -p /var/run/php
 
+# Run migrations
+RUN php artisan migrate --force || true
+
 # Expose port
 EXPOSE 8080
 
