@@ -16,6 +16,10 @@ services:
         value: https://lojadeplantas.onrender.com
       - key: APP_KEY
         generateValue: true
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: debug
       # Database (MySQL - Aiven.io)
       - key: DB_CONNECTION
         value: mysql
