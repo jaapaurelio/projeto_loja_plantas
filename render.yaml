@@ -20,13 +20,13 @@ services:
         value: stderr
       - key: LOG_LEVEL
         value: debug
-      # Database (MySQL - Aiven.io)
+      # Database (MySQL - Aiven.io, porta 15873)
       - key: DB_CONNECTION
         value: mysql
       - key: DB_HOST
         sync: false
       - key: DB_PORT
-        value: "3306"
+        value: "15873"
       - key: DB_DATABASE
         sync: false
       - key: DB_USERNAME
